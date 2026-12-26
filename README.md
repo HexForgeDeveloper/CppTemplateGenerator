@@ -1,72 +1,75 @@
-# CppTemplateGenerator
+# C++ Template Generator
 
-![C++ Template Generator demonstration](Resources/CPPGenerator.gif)
+<img src="Resources/CPPGenerator.gif" alt="C++ Template Generator demonstration" width="100%">
 
-Unreal Engine editor plugin providing configurable parent-class shortcuts and plain C++ class creation through Unreal's standard wizard.
+Free, open-source Unreal Editor plugin that makes creating native Unreal Engine classes and plain C++ classes faster through configurable shortcuts to Unreal's standard C++ class wizard.
 
-## Requirements and installation
+## Download
 
-This is an editor-only plugin for Unreal Engine 5. Compatibility is maintained in engine-specific branches as new engine versions are supported.
+**Latest release: 1.0.0** — Windows x64, Unreal Engine 5.5.4 and 5.8.4.
 
-- `5.5`: available and validated on Windows x64.
-- `5.8`: available; the Tools-Project editor build and selected headless tests have been verified on UE 5.8.4 / Windows x64.
-- Other engine versions and platforms require separate verification.
+| Unreal Engine | Release | Source branch |
+| --- | --- | --- |
+| 5.8.4 | [Download 1.0.0 for UE 5.8 (Latest)](https://github.com/HexForgeDeveloper/CppTemplateGenerator/releases/tag/v1.0.0-ue5.8) | [5.8](https://github.com/HexForgeDeveloper/CppTemplateGenerator/tree/5.8) |
+| 5.5.4 | [Download 1.0.0 for UE 5.5](https://github.com/HexForgeDeveloper/CppTemplateGenerator/releases/tag/v1.0.0-ue5.5) | [5.5](https://github.com/HexForgeDeveloper/CppTemplateGenerator/tree/5.5) |
 
-This README accompanies the **5.8** branch. `main` is the development branch. Use the branch matching your project's Unreal Engine version. Precompiled packages must also match the engine version and platform. A compatible Visual Studio C++ toolchain with Windows SDK is required for source builds and class generation.
+Each release includes a precompiled **Win64** archive, a **Source** archive with the development automation-test module, and `SHA256SUMS.txt`. `main` follows the primary UE 5.8 development line; use the engine-specific branch or release matching your project. Other engine versions and operating systems have not been independently validated.
 
-Close Unreal Editor, copy the complete `CppTemplateGenerator` folder into `<YourProject>/Plugins/`, then reopen the project and enable **C++ Template Generator** under Edit > Plugins. Restart when prompted. Keep only one installed copy of the plugin across the project and engine directories.
+## Features
 
-For a source checkout, regenerate project files and build the project's Editor target in Development configuration. A packaged Win64 plugin includes compiled editor modules for the matching engine version.
+- Create native C++ Actor and ActorComponent subclasses from configurable parent-class shortcuts. The default list includes Actor, ActorComponent, Pawn, Character, GameModeBase and HUD.
+- Create ordinary C++ classes using Unreal's **None** template, without `UCLASS`, `GENERATED_BODY` or a UObject parent.
+- Open template settings directly from the Tools menu and customize the list in Project Settings.
+- Reject unsupported, duplicate, deprecated, replaced and Blueprint-generated template classes; allow an empty slot during settings editing.
+- Keep Unreal's native class wizard, including its module, class-name, destination and validity checks. The submenu follows the standard New C++ Class command regardless of editor language.
 
-Build/test results for a source revision do not validate a packaged-plugin install
-or all rendered wizard interactions.
+This plugin selects a parent class or Unreal's EmptyCpp template. It does not copy an existing class implementation, generate arbitrary file templates or bypass the engine's wizard.
 
-## Supported behavior
+## Installation
 
-The initial list contains Actor, ActorComponent, Pawn, Character, GameModeBase and HUD. Configure the list in Project Settings > Plugins > C++ Template Generator, or use Template Settings in the submenu. Native subclasses of Actor and ActorComponent are supported; final class eligibility is checked by Unreal's wizard.
+### Precompiled Win64 package
 
-Adding the first C++ class to a Blueprint-only project creates the project's source module. If Unreal asks you to close the editor and build from the IDE, close it, build `<YourProject>Editor` for Win64 Development, then reopen the project. The class becomes available after successful compilation.
+1. Download the matching Win64 ZIP from the release table above.
+2. Close Unreal Editor and extract the `CppTemplateGenerator` folder into `<YourProject>/Plugins/`, so the descriptor is at `<YourProject>/Plugins/CppTemplateGenerator/CppTemplateGenerator.uplugin`.
+3. Reopen the project and enable **C++ Template Generator** in Edit > Plugins if needed. Restart when prompted.
+4. Open **Tools → Programming → New C++ Template...**.
+
+Keep only one installed copy of the plugin across the project and engine directories. Precompiled editor binaries must match your engine version and platform. A compatible Visual Studio C++ toolchain and Windows SDK are still required to generate and compile C++ classes via Unreal's wizard, even when using a precompiled plugin.
+
+### Source package
+
+Download the corresponding Source ZIP or use the matching Git branch, copy the complete plugin folder into `<YourProject>/Plugins/`, regenerate project files, and build the project's Editor target in Development configuration with the appropriate C++ toolchain. The source distribution includes the development test module; the Win64 distribution contains only the production editor module.
 
 ## Usage
 
-1. Enable CppTemplateGenerator and restart Unreal Editor.
-2. Open **Tools → Programming → New C++ Template… → Template Settings…**.
-3. Configure **Template Classes**. Native Actor and ActorComponent subclasses are supported; duplicates, deprecated/replaced classes and Blueprint-generated classes are rejected. An empty slot is allowed while editing settings.
-4. Choose a class in **New C++ Template…**, then choose the new class name and module in Unreal's wizard.
-5. Complete the wizard and compile the generated class using the project's normal C++ workflow.
+### Native Unreal classes
 
-The plugin selects a parent class or Unreal's EmptyCpp template; it does not supply arbitrary file templates or copy the selected class's implementation. A working C++ toolchain is required by Unreal's wizard. Unreal performs the final module/export and class-name checks.
+1. Open **Tools → Programming → New C++ Template... → Template Settings...** (also available under Project Settings > Plugins > C++ Template Generator).
+2. Configure **Template Classes** using native Actor or ActorComponent subclasses.
+3. Open **New C++ Template...** again and select a parent class.
+4. Choose the new class name, module and destination in Unreal's wizard, then complete the wizard and compile via the project's normal C++ workflow.
 
-## Plain C++ class (None)
+### Plain C++ classes (None)
 
-The **New C++ Class...** entry inside **New C++ Template...** opens Unreal's
-standard wizard with **None** as its only featured template. Choose **None**, click
-**Next**, and select the class name, module and destination path. The engine creates
-an ordinary `.h` / `.cpp` class with a constructor and destructor, without `UCLASS`,
-`GENERATED_BODY` or a UObject parent. This entry is separate from the configured
-**Template Classes** list and does not require adding an empty settings slot.
+Inside the **New C++ Template...** submenu, select **New C++ Class...**. The standard wizard opens with **None** as its only featured template. Choose None, click Next, and select the name, module and destination. This creates a normal `.h` / `.cpp` class without a UObject parent. The shortcut is independent of the configured Template Classes list.
 
-This is the plugin submenu entry, not the top-level **New C++ Class...** command.
-The wizard still performs its normal name, module and path checks; this shortcut
-does not skip the template-selection page or provide custom file generation.
+Adding the first C++ class to a Blueprint-only project may create its source module. If Unreal prompts you to close the editor and build from your IDE, build `<YourProject>Editor` for Win64 Development and reopen the project.
 
 ## Verification
 
-Run the `CppTemplateGenerator` Automation group. It covers settings sanitization, empty slots during editing, unsupported classes and menu registration/cleanup/re-registration.
+- Release 1.0.0: BuildPlugin succeeded independently on UE 5.5.4 and UE 5.8.4, Windows x64, Development Editor. Archive contents and published SHA-256 checksums were verified.
+- Prior Tools-Project builds and headless automation validate the underlying source. Run the `CppTemplateGenerator` automation group from the full source distribution to check settings sanitization, empty slots, unsupported classes and menu registration/cleanup/re-registration.
+- The current release was not tested by installing its archives into a fresh content-only project; the existing automated settings and menu-lifecycle tests do not verify every rendered wizard interaction or generated C++ file. Plain-class creation was manually reported working by the author; that is separate from automated coverage.
 
-Before release, in an interactive editor verify: create and compile one Actor subclass and one ActorComponent subclass, edit the configured list and reopen the submenu, open settings through the menu, cancel the wizard, then restart the editor and check settings persistence. Automated menu tests do not replace these interactive checks.
-
-The existing automated settings and menu-lifecycle tests do not verify the new
-plain-class action or its generated files. Plain-class creation was manually
-reported working by the author; that is separate from automated coverage.
+For interactive validation, create and compile an Actor subclass, an ActorComponent subclass and a plain C++ class; edit the settings, reopen the submenu, cancel the wizard and restart the editor to check persistence.
 
 ## Troubleshooting
 
-- Missing menu: confirm that the plugin is enabled and the editor was restarted.
-- Missing class entry: check that the configured class is native, supported and not deprecated or replaced.
-- Compilation failure: inspect the UnrealBuildTool output and verify the C++ toolchain and selected module. Class generation and compilation are handled by Unreal.
+- Missing menu: confirm the plugin is enabled and Unreal Editor was restarted.
+- Missing class entry: confirm the configured class is a supported native class and is not deprecated or replaced.
+- Compilation failure: inspect UnrealBuildTool output and verify the installed C++ toolchain, engine version and selected module. Class generation and compilation are handled by Unreal Engine.
 - Diagnostic category: `LogCppTemplateGenerator` in Output Log.
 
 ## License
 
-MIT; see the included [LICENSE](LICENSE).
+MIT; see [LICENSE](LICENSE).
